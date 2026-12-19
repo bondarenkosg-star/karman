@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#00463c">
+<title>Карман</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#00463c;color:#e6f5c8;font:17px/1.5 system-ui,sans-serif;text-align:center}
+main{padding:24px;max-width:340px}
+img{width:96px;height:96px;border-radius:22px}
+h1{font-size:28px;margin:12px 0 4px;color:#fff}
+a,button{display:block;width:100%;box-sizing:border-box;margin-top:12px;padding:15px;border-radius:12px;border:0;font:600 17px system-ui,sans-serif;text-decoration:none;cursor:pointer}
+button{background:#c6f05a;color:#0e1a17}
+a{color:#e6f5c8;border:2px solid rgba(230,245,200,.35)}
+[hidden]{display:none}
+</style>
+<main>
+<img src="icon-192.png" alt="">
+<h1>Карман</h1>
+<p id="msg">Тренажёр чтения графиков. Поставь иконку на рабочий стол.</p>
+<button id="inst" hidden>Установить</button>
+<p id="hint" hidden>Нет кнопки «Установить»? Открой меню браузера ⋮ и выбери «Установить приложение» или «Добавить на главный экран».</p>
+<a href="https://claude.ai/artifact/JWi211gxm9mhVdpNrwhw93">Открыть тренажёр</a>
+</main>
+<script>
+const APP='https://claude.ai/artifact/JWi211gxm9mhVdpNrwhw93';
+const $=id=>document.getElementById(id);
+const installed=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches;
+if(installed){
+  // Opened from the home-screen icon: go straight to the trainer, once per launch.
+  // Coming back here (browser "close" on the trainer) shows the button instead of bouncing again.
+  let again=false; try{again=!!sessionStorage.k; sessionStorage.k=1;}catch(e){}
+  $('msg').textContent=again?'Тренажёр открывается кнопкой ниже.':'Открываю тренажёр…';
+  if(!again) location.replace(APP);
+}else{
+  let ev=null;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('inst').hidden=false;$('hint').hidden=true;});
+  $('inst').onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice;ev=null;$('inst').hidden=true;};
+  addEventListener('appinstalled',()=>{$('msg').textContent='Готово. Иконка «Карман» на рабочем столе.';$('inst').hidden=true;$('hint').hidden=true;});
+  setTimeout(()=>{if(!ev&&$('inst').hidden)$('hint').hidden=false;},3000);
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</html>
